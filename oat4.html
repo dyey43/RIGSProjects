@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One Ayala Mall 4F</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: auto;
+        }
+        .gallery-item {
+            position: relative;
+            cursor: pointer;
+            width: 192px;
+            height: 108px;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease-in-out;
+        }
+        .gallery-item:hover {
+            transform: scale(1.05);
+        }
+        .gallery-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease-in-out;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.9);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 8px;
+        }
+        .close-button {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .close-button:hover, .close-button:focus {
+            color: #bbb;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        @media (max-width: 768px) {
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+                padding: 1rem;
+            }
+            .gallery-item {
+                width: 100%;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex flex-col items-center p-8">
+
+    <h3 class="text-4xl md:text-5xl font-extrabold mb-8 text-center text-blue-400">One Ayala Mall 4th Floor</h3>
+    <p class="text-lg md:text-l text-center mb-8 text-gray-400">Hover over an image to zoom in, or click to see the full size.</p>
+
+    <div id="gallery" class="gallery-grid">
+        <!-- Images will be injected here by JavaScript -->
+    </div>
+
+    <!-- The Modal -->
+    <div id="imageModal" class="modal">
+        <span class="close-button">&times;</span>
+        <img class="modal-content" id="fullImage">
+    </div>
+
+    <script>
+        const galleryContainer = document.getElementById('gallery');
+        const imageModal = document.getElementById('imageModal');
+        const fullImage = document.getElementById('fullImage');
+        const closeButton = document.querySelector('.close-button');
+        const totalImages = 25; // 5 columns * 5 rows = 25 images
+
+        function createGallery() {
+            for (let i = 1; i <= totalImages; i++) {
+                const imgUrl = `IMG${i}.jpg`;
+                const galleryItem = document.createElement('div');
+                galleryItem.className = 'gallery-item';
+
+                const img = new Image();
+                img.className = 'gallery-image';
+                img.src = imgUrl;
+                img.alt = `Image ${i}`;
+                img.dataset.fullSrc = imgUrl; // Store original size URL
+
+                // Fallback for missing images
+                img.onerror = function() {
+                    const placeholderText = "Image " + i;
+                    this.src = `https://placehold.co/192x108/1A202C/E2E8F0?text=${encodeURIComponent(placeholderText)}`;
+                };
+
+                galleryItem.appendChild(img);
+                galleryContainer.appendChild(galleryItem);
+
+                // Hover effect: show full size image
+                galleryItem.addEventListener('mouseenter', () => {
+                    img.style.transform = 'scale(1.5)';
+                });
+                galleryItem.addEventListener('mouseleave', () => {
+                    img.style.transform = 'scale(1)';
+                });
+                
+                // Click to open modal
+                galleryItem.addEventListener('click', () => {
+                    fullImage.src = img.src; // Use the image's source directly
+                    imageModal.style.display = 'flex';
+                });
+            }
+        }
+
+        // Close modal when close button is clicked
+        closeButton.addEventListener('click', () => {
+            imageModal.style.display = 'none';
+        });
+
+        // Close modal when clicking outside the image
+        window.addEventListener('click', (event) => {
+            if (event.target === imageModal) {
+                imageModal.style.display = 'none';
+            }
+        });
+
+        window.onload = createGallery;
+
+    </script>
+
+</body>
+</html>
